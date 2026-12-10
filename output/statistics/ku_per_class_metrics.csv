@@ -1,0 +1,9 @@
+tahun,class_id,kelas,user_accuracy_precision_pct,producer_accuracy_recall_pct,f1_score,support_titik
+2018,1,Sawah,85.0,87.63,0.8629,97
+2018,2,Hutan / Kebun,66.67,81.82,0.7347,44
+2018,3,Lahan Terbangun,91.14,94.74,0.929,76
+2018,4,Lahan Terbuka & Semak,65.62,43.75,0.525,48
+2026,1,Sawah,93.55,84.06,0.8855,69
+2026,2,Hutan / Kebun,77.5,81.58,0.7949,38
+2026,3,Lahan Terbangun,95.28,99.02,0.9712,102
+2026,4,Lahan Terbuka & Semak,62.79,64.29,0.6353,42

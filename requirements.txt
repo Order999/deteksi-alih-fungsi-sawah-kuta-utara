@@ -1,0 +1,16 @@
+rasterio
+numpy
+scipy
+pandas
+geopandas
+shapely
+pyproj
+matplotlib
+folium
+opencv-python-headless
+requests
+Pillow
+streamlit
+streamlit-folium
+scikit-learn
+joblib

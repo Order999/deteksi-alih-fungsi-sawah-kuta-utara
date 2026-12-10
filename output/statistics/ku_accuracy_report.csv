@@ -1,0 +1,3 @@
+tahun,n_valid_samples,n_spatial_blocks,best_max_depth,best_min_samples_leaf,best_class_weight,oof_oa_pct,oof_kappa,oof_macro_f1,oof_weighted_f1,cv5_oa_mean_pct,cv5_oa_std_pct,cv5_kappa_mean,cv5_kappa_std
+2018,265,127,None,1,balanced,80.75,0.733,0.7629,0.7994,80.75,2.2,0.7327,0.0331
+2026,251,115,None,3,balanced,86.45,0.8086,0.8217,0.8647,86.55,5.91,0.8102,0.0828

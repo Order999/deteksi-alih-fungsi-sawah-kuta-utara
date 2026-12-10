@@ -1,0 +1,14 @@
+metrik,nilai,satuan
+Luas Wilayah Valid Kuta Utara,3448.7,Ha
+Sawah Baseline 2018,816.12,Ha
+Sawah Eksisting 2026,369.06,Ha
+Sawah Bertahan (2018 -> 2026),247.48,Ha
+Total Sawah Hilang (Semua Transisi),568.64,Ha
+Sawah -> Lahan Terbangun (Raw),244.88,Ha
+Sawah -> Lahan Terbuka & Semak (Raw),259.47,Ha
+Sawah -> Lahan Terbangun (Morphed Rect 2x2 + CCA>=5),100.2,Ha
+Sawah -> Lahan Terbuka & Semak (Morphed Rect 2x2 + CCA>=5),119.26,Ha
+Total Konversi Sawah ke Terbangun/Terbuka (Morphed),219.46,Ha
+Jumlah Klaster Poligon Konversi (Morphed),1165.0,Klaster
+Laju Konversi Sawah -> Terbangun (Morphed),12.53,Ha/tahun
+Persentase Sawah 2018 Menjadi Terbangun (Morphed),12.28,%

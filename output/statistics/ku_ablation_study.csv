@@ -1,0 +1,9 @@
+tahun,skenario,jumlah_fitur,oof_oa_pct,oof_kappa,oof_macro_f1
+2018,S1: Spektral Dasar (6),6,78.11,0.6977,0.7543
+2018,S2: + Indeks Spektral (11),11,76.98,0.6832,0.742
+2018,S3: + Tekstur Lokal 5x5 (13),13,74.72,0.6532,0.7155
+2018,S4: Lengkap + Fenologi & Topografi (20),20,80.75,0.733,0.7629
+2026,S1: Spektral Dasar (6),6,84.06,0.7773,0.8153
+2026,S2: + Indeks Spektral (11),11,83.27,0.7639,0.7934
+2026,S3: + Tekstur Lokal 5x5 (13),13,82.87,0.7583,0.7837
+2026,S4: Lengkap + Fenologi & Topografi (20),20,86.45,0.8086,0.8217
