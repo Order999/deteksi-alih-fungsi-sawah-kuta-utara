@@ -361,9 +361,22 @@ def predict_ku_raster(features_path, model, win, ku_mask, meta, out_path):
 
 
 def apply_conversion_morphology(binary_mask, min_pixels=5):
-    """Opening Rectangular 2x2 + Connected Component Analysis >= min_pixels (500 m2)."""
+    """Opening Rectangular 2x2 bebas pergeseran jangkar + CCA >= min_pixels (500 m2)."""
     kernel = np.ones((2, 2), dtype=np.uint8)
-    opened = cv2.morphologyEx(binary_mask.astype(np.uint8), cv2.MORPH_OPEN, kernel)
+    eroded = cv2.erode(
+        binary_mask.astype(np.uint8),
+        kernel,
+        anchor=(0, 0),
+        borderType=cv2.BORDER_CONSTANT,
+        borderValue=0,
+    )
+    opened = cv2.dilate(
+        eroded,
+        kernel,
+        anchor=(1, 1),
+        borderType=cv2.BORDER_CONSTANT,
+        borderValue=0,
+    )
     num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(opened, connectivity=8)
     areas = stats[:, cv2.CC_STAT_AREA]
     keep = areas >= min_pixels

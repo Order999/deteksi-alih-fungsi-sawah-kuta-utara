@@ -1,0 +1,9 @@
+stratum_id,stratum_name,N_h_px,area_ha,W_h,n_h_sample,eligible_non_train_px
+1,Sawah Bertahan (1->1),24748,247.48,0.07176,25,23888
+2,Sawah -> Terbangun [Morphed],10020,100.2,0.029054,35,9874
+3,Sawah -> Terbuka & Semak [Morphed],11926,119.26,0.034581,35,11532
+4,Konversi Sawah Tersisih Morfologi/CCA,28489,284.89,0.082608,30,28191
+5,Sawah -> Hutan / Kebun (1->2),6429,64.29,0.018642,10,6340
+6,Lahan Terbangun -> Sawah (3->1),3006,30.06,0.008716,10,2974
+7,Lahan Terbuka & Semak -> Terbangun (4->3),34054,340.54,0.098744,15,33634
+8,Non-Sawah Tetap / Transisi Lainnya,226198,2261.98,0.655894,30,223461
