@@ -34,7 +34,6 @@ import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Validasi Transisi Independen — Kuta Utara (2018 vs 2026)",
-    page_icon="🪞",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -337,7 +336,7 @@ def compute_olofsson_summary(gdf):
 # -------------------------------------------------------------
 # SIDEBAR & STATE INITIALIZATION
 # -------------------------------------------------------------
-st.sidebar.title("🪞 Validasi Transisi Kuta Utara")
+st.sidebar.title("Validasi Transisi Kuta Utara")
 st.sidebar.caption("190 Titik Independen (Olofsson et al., 2014)")
 st.sidebar.markdown("---")
 
@@ -355,7 +354,7 @@ if "val_trans_idx" not in st.session_state:
     belum_idx = gdf.index[gdf["status_validasi"] == "Belum"].tolist()
     st.session_state["val_trans_idx"] = belum_idx[0] if belum_idx else 0
 
-blind_mode = st.sidebar.checkbox("🙈 Mode Blind (Sembunyikan kelas peta)", value=True)
+blind_mode = st.sidebar.checkbox("Mode Blind (Sembunyikan kelas peta)", value=True)
 skip_valid_on_next = st.sidebar.checkbox("Lewati titik yang sudah Valid saat Next", value=True)
 show_rejected_pts = st.sidebar.checkbox("Tampilkan titik Ditolak di peta", value=False)
 zoom_val = st.sidebar.slider("Zoom DualMap Validasi:", min_value=15, max_value=19, value=18)
@@ -363,19 +362,19 @@ zoom_val = st.sidebar.slider("Zoom DualMap Validasi:", min_value=15, max_value=1
 st.sidebar.markdown("---")
 bm18_labels = [x[0] for x in BASEMAP_2018_OPTIONS]
 sel_bm18_lbl = st.sidebar.selectbox(
-    "📷 Basemap Kiri (2018):",
+    "Basemap Kiri (2018):",
     options=bm18_labels,
     index=0,
     help="Prioritaskan ESRI Wayback 2018-12-14 atau EOX 2018 (bukti sezaman). Pindah ke 2017/2020 hanya jika tertutup awan.",
 )
 bm26_labels = [x[0] for x in BASEMAP_2026_OPTIONS]
-sel_bm26_lbl = st.sidebar.selectbox("📷 Basemap Kanan (2026):", options=bm26_labels, index=0)
+sel_bm26_lbl = st.sidebar.selectbox("Basemap Kanan (2026):", options=bm26_labels, index=0)
 
 bm18_entry = [x for x in BASEMAP_2018_OPTIONS if x[0] == sel_bm18_lbl][0]
 bm26_entry = [x for x in BASEMAP_2026_OPTIONS if x[0] == sel_bm26_lbl][0]
 
 st.sidebar.markdown("---")
-st.sidebar.subheader("📊 Progres Validasi Transisi")
+st.sidebar.subheader("Progres Validasi Transisi")
 n_total = len(gdf)
 n_valid = int((gdf["status_validasi"] == "Valid").sum())
 n_belum = int((gdf["status_validasi"] == "Belum").sum())
@@ -384,9 +383,9 @@ n_checked = n_valid + n_rej
 
 st.sidebar.progress(n_checked / max(n_total, 1))
 st.sidebar.write(f"**Selesai Dicek:** {n_checked} / {n_total} titik")
-st.sidebar.markdown(f"- 🟢 **Valid:** {n_valid}\n- 🟠 **Belum:** {n_belum}\n- 🗑️ **Ditolak:** {n_rej}")
+st.sidebar.markdown(f"- 🟢 **Valid:** {n_valid}\n- 🟠 **Belum:** {n_belum}\n- ⚪ **Ditolak:** {n_rej}")
 
-if st.sidebar.button("⏭️ Lompat ke Titik Belum Divalidasi", use_container_width=True):
+if st.sidebar.button("Lompat ke Titik Belum Divalidasi", use_container_width=True):
     rem = gdf.index[gdf["status_validasi"] == "Belum"].tolist()
     if rem:
         st.session_state["val_trans_idx"] = rem[0]
@@ -399,7 +398,7 @@ val_file = config.KU_TRANSITION_VAL_SAMPLES
 if val_file.exists():
     with open(val_file, "rb") as f:
         st.sidebar.download_button(
-            label="📥 Unduh Hasil Validasi (.geojson)",
+            label="Unduh Hasil Validasi (.geojson)",
             data=f.read(),
             file_name=val_file.name,
             mime="application/geo+json",
@@ -409,15 +408,15 @@ if val_file.exists():
 # -------------------------------------------------------------
 # HEADER & 3 TAB
 # -------------------------------------------------------------
-st.title("🪞 Validasi Titik Transisi Independen — Kecamatan Kuta Utara (2018 vs 2026)")
+st.title("Validasi Titik Transisi Independen — Kecamatan Kuta Utara (2018 vs 2026)")
 st.caption(
     "Kiri = Referensi 2018 | Kanan = Referensi 2026 | 🟢 Hijau = Sudah Valid | 🟠 Oranye = Belum | 🟡 Cincin Kuning = Titik Sedang Diperiksa"
 )
 
 tab_val, tab_olof, tab_tbl = st.tabs([
-    "🔍 Validasi Transisi Berurutan (Next)",
-    "📊 Rekap & Estimasi Olofsson (2014)",
-    "📋 Tabel Seluruh Titik",
+    "Validasi Transisi Berurutan (Next)",
+    "Rekap & Estimasi Olofsson (2014)",
+    "Tabel Seluruh Titik",
 ])
 
 with tab_val:
@@ -431,13 +430,13 @@ with tab_val:
     # Bar Navigasi Atas
     n1, n2, n3, n4 = st.columns([1.0, 2.4, 2.2, 1.0])
     with n1:
-        if st.button("⬅️ Prev", use_container_width=True):
+        if st.button("Prev", use_container_width=True):
             st.session_state["val_trans_idx"] = find_next_index(gdf, idx, skip_valid=False, direction=-1)
             st.rerun()
     with n2:
         def _fmt_opt(v_id):
             r_s = gdf[gdf["val_id"] == v_id].iloc[0]
-            icon = "🟢" if r_s["status_validasi"] == "Valid" else ("🗑️" if r_s["status_validasi"] == "Ditolak" else "🟠")
+            icon = "🟢" if r_s["status_validasi"] == "Valid" else ("⚪" if r_s["status_validasi"] == "Ditolak" else "🟠")
             tail = f" | {r_s['ref_transition']}" if r_s["status_validasi"] == "Valid" else ""
             return f"{icon} Titik #{int(v_id)}{tail}"
 
@@ -452,10 +451,10 @@ with tab_val:
             st.session_state["val_trans_idx"] = int(gdf.index[gdf["val_id"] == chosen_vid][0])
             st.rerun()
     with n3:
-        badge = "🟢 Valid" if cur_status == "Valid" else ("🗑️ Ditolak" if cur_status == "Ditolak" else "🟠 Belum")
+        badge = "🟢 Valid" if cur_status == "Valid" else ("⚪ Ditolak" if cur_status == "Ditolak" else "🟠 Belum")
         st.info(f"**Titik #{vid}** ({idx+1}/{n_total}) | Status: {badge}")
     with n4:
-        if st.button("Next ➡️", use_container_width=True, type="primary"):
+        if st.button("Next", use_container_width=True, type="primary"):
             nxt = find_next_index(gdf, idx, skip_valid=skip_valid_on_next, direction=1)
             if nxt == idx and skip_valid_on_next:
                 rem = gdf.index[gdf["status_validasi"] == "Belum"].tolist()
@@ -470,14 +469,14 @@ with tab_val:
         with hl:
             st.markdown(
                 f"<div style='background:#1f4e78;color:white;padding:5px 10px;border-radius:5px;text-align:center;font-weight:bold;'>"
-                f"📷 KIRI (2018): {bm18_entry[2]}"
+                f"KIRI (2018): {bm18_entry[2]}"
                 f"</div>",
                 unsafe_allow_html=True,
             )
         with hr:
             st.markdown(
                 f"<div style='background:#8b1a1a;color:white;padding:5px 10px;border-radius:5px;text-align:center;font-weight:bold;'>"
-                f"📷 KANAN (2026): {bm26_entry[2]}"
+                f"KANAN (2026): {bm26_entry[2]}"
                 f"</div>",
                 unsafe_allow_html=True,
             )
@@ -512,14 +511,14 @@ with tab_val:
         def_26 = int(row["ref_class_2026"]) if int(row["ref_class_2026"]) in CLASS_OPTIONS else 1
 
         ref_18 = st.radio(
-            "1️⃣ Kelas Aktual Tahun 2018 (Kiri):",
+            "Kelas Aktual Tahun 2018 (Kiri):",
             options=CLASS_OPTIONS,
             index=_cls_idx(def_18),
             format_func=lambda k: f"{k}. {config.KU_LULC_CLASSES[k]}",
             key=f"r18_{vid}",
         )
         ref_26 = st.radio(
-            "2️⃣ Kelas Aktual Tahun 2026 (Kanan):",
+            "Kelas Aktual Tahun 2026 (Kanan):",
             options=CLASS_OPTIONS,
             index=_cls_idx(def_26),
             format_func=lambda k: f"{k}. {config.KU_LULC_CLASSES[k]}",
@@ -555,17 +554,17 @@ with tab_val:
             st.session_state["val_trans_idx"] = nxt
             st.rerun()
 
-        if st.button("✅ Simpan Valid & Next ➡️", use_container_width=True, type="primary"):
+        if st.button("Simpan Valid & Next", use_container_width=True, type="primary"):
             _commit_and_next("Valid")
 
         st.markdown("---")
         alasan_opts = ["Tertutup Awan 2018", "Piksel Campuran / Tepi", "Objek Ambigu", "Lainnya"]
         alasan_sel = st.selectbox("Alasan jika ditolak:", alasan_opts, key=f"rej_reason_{vid}")
-        if st.button("🗑️ Tolak Titik Ini & Next ➡️", use_container_width=True):
+        if st.button("Tolak Titik Ini & Next", use_container_width=True):
             _commit_and_next("Ditolak", alasan_tolak=alasan_sel)
 
 with tab_olof:
-    st.subheader("📊 Rekap Progres per Stratum & Estimasi Olofsson et al. (2014)")
+    st.subheader("Rekap Progres per Stratum & Estimasi Olofsson et al. (2014)")
     prog_rows = []
     for sid in sorted(gdf["stratum_id"].unique()):
         sub = gdf[gdf["stratum_id"] == sid]
