@@ -1,0 +1,4 @@
+metode,oa_pct,ua_pct,pa_pct,f1,pred_area_ha
+Metode Aturan Spektral (Rule-Based),92.54,32.21,14.13,0.1964,97.59
+Random Forest Raw (Sebelum Morfologi),92.35,41.67,46.37,0.4389,247.56
+Random Forest Morphed (Opening 2x2 + CCA>=5),94.92,73.53,33.12,0.4567,100.2

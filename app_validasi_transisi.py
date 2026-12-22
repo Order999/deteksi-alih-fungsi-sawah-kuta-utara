@@ -42,11 +42,11 @@ CLASS_OPTIONS = sorted(config.KU_LULC_CLASSES.keys())
 
 BASEMAP_2018_OPTIONS = [
     (
-        "ESRI Wayback 2018-12-14 (Sezaman 2018, ~0.3-0.6 m)",
-        config.WAYBACK_2018_URL,
-        "Esri Wayback 2018-12-14",
+        "ESRI Wayback 2020-05-20 (Sub-Meter Bebas Awan, ~0.3-0.6 m)",
+        config.WAYBACK_2020_CLEAR_URL,
+        "Esri Wayback 2020-05-20",
         "ESRI Wayback (~0.3-0.6 m)",
-        "2018-12-14",
+        "2020-05-20",
     ),
     (
         "EOX Sentinel-2 Cloudless 2018 (Sezaman 2018, 10 m)",
@@ -56,18 +56,18 @@ BASEMAP_2018_OPTIONS = [
         "2018-komposit",
     ),
     (
-        "ESRI Wayback 2017-01-11 (Alternatif Barat Laut, ~0.3-0.6 m)",
+        "ESRI Wayback 2017-01-11 (Bebas Awan Barat Laut, ~0.3-0.6 m)",
         config.WAYBACK_2017_URL,
         "Esri Wayback 2017-01-11",
         "ESRI Wayback (~0.3-0.6 m)",
         "2017-01-11",
     ),
     (
-        "ESRI Wayback 2020-05-20 (Alternatif Bebas Awan, ~0.3-0.6 m)",
-        config.WAYBACK_2020_CLEAR_URL,
-        "Esri Wayback 2020-05-20",
+        "ESRI Wayback 2018-12-14 (Sezaman 2018, Ada Awan, ~0.3-0.6 m)",
+        config.WAYBACK_2018_URL,
+        "Esri Wayback 2018-12-14",
         "ESRI Wayback (~0.3-0.6 m)",
-        "2020-05-20",
+        "2018-12-14",
     ),
 ]
 
@@ -160,19 +160,21 @@ def save_val_gdf(gdf):
     gdf.to_file(path, driver="GeoJSON")
 
 
-def find_next_index(gdf, cur_idx, skip_valid=True, direction=1):
+def find_next_index(gdf, cur_idx, skip_valid=True, direction=1, include_cloud_rejected=False):
     n = len(gdf)
     if n == 0:
         return 0
     step = 1 if direction >= 0 else -1
     i = cur_idx + step
     while 0 <= i < n:
-        st_val = str(gdf.iloc[i]["status_validasi"])
+        r_i = gdf.iloc[i]
+        st_val = str(r_i["status_validasi"])
+        is_cloud_rej = (st_val == "Ditolak") and (str(r_i["alasan_tolak"]) == "Tertutup Awan 2018")
         if not skip_valid:
-            if st_val != "Ditolak":
+            if st_val != "Ditolak" or (include_cloud_rejected and is_cloud_rej):
                 return i
         else:
-            if st_val == "Belum":
+            if st_val == "Belum" or (include_cloud_rejected and is_cloud_rej):
                 return i
         i += step
     return cur_idx
@@ -245,8 +247,10 @@ def add_points_to_map(m, gdf, active_vid, show_rejected=False):
 
 def compute_olofsson_summary(gdf):
     """
-    Hitung matriks konfusi & estimator area terkoreksi galat (Olofsson et al., 2014)
-    berbasis bobot strata W_h dari titik Valid.
+    Hitung matriks konfusi & estimator area terkoreksi galat secara tepat per
+    masing-masing 8 strata (Stehman, 2014; Olofsson et al., 2014):
+        p_ij = sum_{h: m(h)=i} W_h * (n_{h,j} / n_h)
+        Var(p_.j) = sum_{h=1}^{8} W_h^2 * p_hat_{hj} * (1 - p_hat_{hj}) / (n_h - 1)
     """
     gv = gdf[gdf["status_validasi"] == "Valid"].copy()
     if gv.empty:
@@ -261,36 +265,55 @@ def compute_olofsson_summary(gdf):
         for _, r in gv.iterrows()
     ]
 
-    # Hitung luas total Kuta Utara & bobot per map_target dari seluruh populasi strata
-    strata_df = gdf[["stratum_id", "stratum_px", "stratum_area_ha", "map_class_2018", "map_class_2026", "map_mc"]].drop_duplicates("stratum_id")
-    # Gunakan ku_transition_strata_weights.csv jika tersedia agar luas seluruh 8 strata presisi
     if config.KU_TRANSITION_STRATA_CSV.exists():
         st_csv = pd.read_csv(config.KU_TRANSITION_STRATA_CSV)
         total_area_ha = float(st_csv["area_ha"].sum())
-        area_by_sid = dict(zip(st_csv["stratum_id"], st_csv["area_ha"]))
+        area_by_sid = dict(zip(st_csv["stratum_id"].astype(int), st_csv["area_ha"].astype(float)))
     else:
+        strata_df = gdf[["stratum_id", "stratum_area_ha"]].drop_duplicates("stratum_id")
         total_area_ha = float(strata_df["stratum_area_ha"].sum())
-        area_by_sid = dict(zip(strata_df["stratum_id"], strata_df["stratum_area_ha"]))
+        area_by_sid = dict(zip(strata_df["stratum_id"].astype(int), strata_df["stratum_area_ha"].astype(float)))
 
-    map_areas = {
-        "Sawah Bertahan": float(area_by_sid.get(1, 0.0)),
-        "Sawah -> Lahan Terbangun": float(area_by_sid.get(2, 0.0)),
-        "Sawah -> Lahan Terbuka & Semak": float(area_by_sid.get(3, 0.0)),
-        "Lainnya / Non-Konversi": float(sum(area_by_sid.get(k, 0.0) for k in [4, 5, 6, 7, 8])),
+    map_for_stratum = {
+        1: "Sawah Bertahan",
+        2: "Sawah -> Lahan Terbangun",
+        3: "Sawah -> Lahan Terbuka & Semak",
+        4: "Lainnya / Non-Konversi",
+        5: "Lainnya / Non-Konversi",
+        6: "Lainnya / Non-Konversi",
+        7: "Lainnya / Non-Konversi",
+        8: "Lainnya / Non-Konversi",
     }
-    W_map = {k: v / max(total_area_ha, 1e-6) for k, v in map_areas.items()}
 
-    # Matriks jumlah sampel: baris i = map_target, kolom j = ref_target
+    map_areas = {lbl: 0.0 for lbl in TARGET_LABELS}
+    for sid, a_ha in area_by_sid.items():
+        map_areas[map_for_stratum[sid]] += float(a_ha)
+
+    # Matriks jumlah sampel mentah (baris = kategori peta, kolom = kategori referensi)
     cm_cnt = pd.DataFrame(0, index=TARGET_LABELS, columns=TARGET_LABELS, dtype=int)
     for _, r in gv.iterrows():
         cm_cnt.loc[r["map_target"], r["ref_target"]] += 1
 
-    # Matriks proporsi area p_ij = W_i * (n_ij / n_i+)
+    # Matriks proporsi area p_ij menggunakan bobot W_h masing-masing 8 strata
     p_mat = pd.DataFrame(0.0, index=TARGET_LABELS, columns=TARGET_LABELS)
-    for m_lbl in TARGET_LABELS:
-        n_i = int(cm_cnt.loc[m_lbl].sum())
-        if n_i > 0:
-            p_mat.loc[m_lbl] = W_map[m_lbl] * (cm_cnt.loc[m_lbl] / n_i)
+    stratum_detail_rows = []
+    for sid in sorted(area_by_sid.keys()):
+        wh = float(area_by_sid[sid]) / max(total_area_ha, 1e-6)
+        sub = gv[gv["stratum_id"].astype(int) == sid]
+        nh = int(len(sub))
+        mi = map_for_stratum[sid]
+        match_pct = (100.0 * (sub["map_target"] == sub["ref_target"]).mean()) if nh > 0 else 0.0
+        sname = gdf.loc[gdf["stratum_id"].astype(int) == sid, "stratum_name"].iloc[0]
+        stratum_detail_rows.append({
+            "Stratum": f"S{sid}: {sname}",
+            "Luas (Ha)": round(float(area_by_sid[sid]), 2),
+            "Bobot W_h": round(wh, 4),
+            "n Valid": nh,
+            "Cocok (%)": round(float(match_pct), 1),
+        })
+        if nh > 0:
+            for j in TARGET_LABELS:
+                p_mat.loc[mi, j] += wh * (float((sub["ref_target"] == j).sum()) / nh)
 
     oa_est = float(np.trace(p_mat.values))
     est_rows = []
@@ -302,13 +325,16 @@ def compute_olofsson_summary(gdf):
         ua = (p_ii / p_row) if p_row > 0 else 0.0
         pa = (p_ii / p_col) if p_col > 0 else 0.0
 
-        # Olofsson Eq. (10) & (11): Std Error area kelas referensi j
+        # Variansi Stehman (2014) / Olofsson (2014) per masing-masing 8 strata
         se_p_col_sq = 0.0
-        for m_i in TARGET_LABELS:
-            ni_tot = int(cm_cnt.loc[m_i].sum())
-            if ni_tot > 1:
-                p_hat_ij = float(cm_cnt.loc[m_i, lbl]) / ni_tot
-                se_p_col_sq += (W_map[m_i] ** 2) * (p_hat_ij * (1.0 - p_hat_ij)) / (ni_tot - 1)
+        for sid in sorted(area_by_sid.keys()):
+            wh = float(area_by_sid[sid]) / max(total_area_ha, 1e-6)
+            sub = gv[gv["stratum_id"].astype(int) == sid]
+            nh = int(len(sub))
+            if nh > 1:
+                p_hat_hj = float((sub["ref_target"] == lbl).sum()) / nh
+                se_p_col_sq += (wh ** 2) * (p_hat_hj * (1.0 - p_hat_hj)) / (nh - 1)
+
         se_area_ha = total_area_ha * math.sqrt(max(se_p_col_sq, 0.0))
         est_area_ha = total_area_ha * p_col
         ci95_ha = 1.96 * se_area_ha
@@ -330,6 +356,7 @@ def compute_olofsson_summary(gdf):
         "p_matrix": p_mat,
         "oa_olofsson_pct": round(oa_est * 100, 2),
         "est_df": pd.DataFrame(est_rows),
+        "stratum_df": pd.DataFrame(stratum_detail_rows),
     }
 
 
@@ -356,6 +383,7 @@ if "val_trans_idx" not in st.session_state:
 
 blind_mode = st.sidebar.checkbox("Mode Blind (Sembunyikan kelas peta)", value=True)
 skip_valid_on_next = st.sidebar.checkbox("Lewati titik yang sudah Valid saat Next", value=True)
+include_cloud_rej = st.sidebar.checkbox("Sertakan titik Ditolak Awan saat Next", value=False)
 show_rejected_pts = st.sidebar.checkbox("Tampilkan titik Ditolak di peta", value=False)
 zoom_val = st.sidebar.slider("Zoom DualMap Validasi:", min_value=15, max_value=19, value=18)
 
@@ -365,7 +393,7 @@ sel_bm18_lbl = st.sidebar.selectbox(
     "Basemap Kiri (2018):",
     options=bm18_labels,
     index=0,
-    help="Prioritaskan ESRI Wayback 2018-12-14 atau EOX 2018 (bukti sezaman). Pindah ke 2017/2020 hanya jika tertutup awan.",
+    help="Default bebas awan: ESRI Wayback 2020-05-20. Untuk bukti sezaman 2018 bebas awan, bisa ganti ke EOX Sentinel-2 Cloudless 2018 atau ESRI 2017-01-11; sumber & tanggal aktif otomatis tersimpan saat klik Simpan.",
 )
 bm26_labels = [x[0] for x in BASEMAP_2026_OPTIONS]
 sel_bm26_lbl = st.sidebar.selectbox("Basemap Kanan (2026):", options=bm26_labels, index=0)
@@ -392,6 +420,15 @@ if st.sidebar.button("Lompat ke Titik Belum Divalidasi", use_container_width=Tru
         st.rerun()
     else:
         st.sidebar.success("Seluruh titik transisi sudah diperiksa!")
+
+n_cloud_rej = int(((gdf["status_validasi"] == "Ditolak") & (gdf["alasan_tolak"] == "Tertutup Awan 2018")).sum())
+if st.sidebar.button(f"☁️ Lompat ke Titik Ditolak Awan ({n_cloud_rej})", use_container_width=True):
+    crem = gdf.index[(gdf["status_validasi"] == "Ditolak") & (gdf["alasan_tolak"] == "Tertutup Awan 2018")].tolist()
+    if crem:
+        st.session_state["val_trans_idx"] = crem[0]
+        st.rerun()
+    else:
+        st.sidebar.success("Tidak ada titik berstatus Ditolak Awan.")
 
 st.sidebar.markdown("---")
 val_file = config.KU_TRANSITION_VAL_SAMPLES
@@ -431,7 +468,9 @@ with tab_val:
     n1, n2, n3, n4 = st.columns([1.0, 2.4, 2.2, 1.0])
     with n1:
         if st.button("Prev", use_container_width=True):
-            st.session_state["val_trans_idx"] = find_next_index(gdf, idx, skip_valid=False, direction=-1)
+            st.session_state["val_trans_idx"] = find_next_index(
+                gdf, idx, skip_valid=False, direction=-1, include_cloud_rejected=include_cloud_rej
+            )
             st.rerun()
     with n2:
         def _fmt_opt(v_id):
@@ -455,9 +494,14 @@ with tab_val:
         st.info(f"**Titik #{vid}** ({idx+1}/{n_total}) | Status: {badge}")
     with n4:
         if st.button("Next", use_container_width=True, type="primary"):
-            nxt = find_next_index(gdf, idx, skip_valid=skip_valid_on_next, direction=1)
+            nxt = find_next_index(
+                gdf, idx, skip_valid=skip_valid_on_next, direction=1, include_cloud_rejected=include_cloud_rej
+            )
             if nxt == idx and skip_valid_on_next:
-                rem = gdf.index[gdf["status_validasi"] == "Belum"].tolist()
+                mask_rem = gdf["status_validasi"] == "Belum"
+                if include_cloud_rej:
+                    mask_rem = mask_rem | ((gdf["status_validasi"] == "Ditolak") & (gdf["alasan_tolak"] == "Tertutup Awan 2018"))
+                rem = gdf.index[mask_rem].tolist()
                 nxt = rem[0] if rem else min(idx + 1, len(gdf) - 1)
             st.session_state["val_trans_idx"] = nxt
             st.rerun()
@@ -482,8 +526,16 @@ with tab_val:
             )
 
         dm = plugins.DualMap(location=[lat, lon], zoom_start=zoom_val, tiles=None)
-        folium.TileLayer(tiles=bm18_entry[1], attr=bm18_entry[2], name="Citra 2018", max_zoom=19, control=False).add_to(dm.m1)
-        folium.TileLayer(tiles=bm26_entry[1], attr=bm26_entry[2], name="Citra 2026", max_zoom=19, control=False).add_to(dm.m2)
+        # Tambahkan semua basemap 2018 (yang tidak dipilih show=False, lalu yang dipilih terakhir show=True)
+        for entry in BASEMAP_2018_OPTIONS:
+            if entry[0] != bm18_entry[0]:
+                folium.TileLayer(
+                    tiles=entry[1], attr=entry[2], name=entry[2], max_zoom=19, overlay=False, control=True, show=False
+                ).add_to(dm.m1)
+        folium.TileLayer(
+            tiles=bm18_entry[1], attr=bm18_entry[2], name=bm18_entry[2], max_zoom=19, overlay=False, control=True, show=True
+        ).add_to(dm.m1)
+        folium.TileLayer(tiles=bm26_entry[1], attr=bm26_entry[2], name=bm26_entry[2], max_zoom=19, control=False).add_to(dm.m2)
 
         for target_m in (dm.m1, dm.m2):
             if ku_boundary is not None:
@@ -494,6 +546,7 @@ with tab_val:
                 ).add_to(target_m)
             add_points_to_map(target_m, gdf, active_vid=vid, show_rejected=show_rejected_pts)
 
+        folium.LayerControl(position="topright").add_to(dm.m1)
         components.html(dm._repr_html_(), height=680)
 
     with col_act:
@@ -547,10 +600,16 @@ with tab_val:
             st.session_state["val_trans_gdf"].at[idx, "catatan"] = catatan
             save_val_gdf(st.session_state["val_trans_gdf"])
 
-            nxt = find_next_index(st.session_state["val_trans_gdf"], idx, skip_valid=skip_valid_on_next, direction=1)
+            cur_gdf = st.session_state["val_trans_gdf"]
+            nxt = find_next_index(
+                cur_gdf, idx, skip_valid=skip_valid_on_next, direction=1, include_cloud_rejected=include_cloud_rej
+            )
             if nxt == idx and skip_valid_on_next:
-                rem = st.session_state["val_trans_gdf"].index[st.session_state["val_trans_gdf"]["status_validasi"] == "Belum"].tolist()
-                nxt = rem[0] if rem else min(idx + 1, len(st.session_state["val_trans_gdf"]) - 1)
+                mask_rem = cur_gdf["status_validasi"] == "Belum"
+                if include_cloud_rej:
+                    mask_rem = mask_rem | ((cur_gdf["status_validasi"] == "Ditolak") & (cur_gdf["alasan_tolak"] == "Tertutup Awan 2018"))
+                rem = cur_gdf.index[mask_rem].tolist()
+                nxt = rem[0] if rem else min(idx + 1, len(cur_gdf) - 1)
             st.session_state["val_trans_idx"] = nxt
             st.rerun()
 
@@ -583,15 +642,18 @@ with tab_olof:
         st.info("Belum ada titik berstatus **Valid**. Mulai validasi pada tab pertama untuk melihat matriks konfusi & estimasi luas Olofsson (2014).")
     else:
         st.markdown("---")
-        st.metric("Overall Accuracy Transisi (Terbobot Strata / Olofsson)", f"{olof['oa_olofsson_pct']:.2f}%", delta=f"Berdasarkan {olof['n_valid']} titik Valid", delta_color="off")
+        st.metric("Overall Accuracy Transisi (Terbobot 8-Strata / Stehman-Olofsson)", f"{olof['oa_olofsson_pct']:.2f}%", delta=f"Berdasarkan {olof['n_valid']} titik Valid", delta_color="off")
 
         c_o1, c_o2 = st.columns([1.0, 1.35])
         with c_o1:
             st.markdown("#### Confusion Matrix Sampel (Baris = Peta, Kolom = Referensi)")
             st.dataframe(olof["cm_counts"], use_container_width=True)
         with c_o2:
-            st.markdown("#### Estimasi Luas Terkoreksi Galat ± 95% CI (Olofsson et al., 2014)")
+            st.markdown("#### Estimasi Luas Terkoreksi Galat ± 95% CI (Olofsson/Stehman, 2014)")
             st.dataframe(olof["est_df"], use_container_width=True, hide_index=True)
+
+        st.markdown("#### Rincian Ketepatan per 8 Strata")
+        st.dataframe(olof["stratum_df"], use_container_width=True, hide_index=True)
 
         st.markdown("#### Distribusi Sumber & Tanggal Referensi 2018 (Titik Valid)")
         src_counts = (

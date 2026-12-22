@@ -1,0 +1,4 @@
+tahap,built_ha,built_klaster,open_ha,open_klaster,total_ha
+Tahap 1: Raw (Sebelum Morfologi),244.88,5320,259.47,4883,504.35
+"Tahap 2: Pasca Opening 2x2 (zero-shift, CCA>=1)",112.76,842,131.82,895,244.58
+Tahap 3: Pasca Opening 2x2 + CCA>=5 px (Final),100.2,528,119.26,581,219.46

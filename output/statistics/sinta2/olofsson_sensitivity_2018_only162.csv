@@ -1,0 +1,5 @@
+kategori_transisi,n_map,n_ref,luas_peta_ha,luas_terkoreksi_ha,margin_95ci_ha,ua_pct,pa_pct,oa_transisi_pct,oa_ci95_pct
+Sawah Bertahan,21,42,247.48,359.52,61.89,90.48,62.28,86.89,6.34
+Sawah -> Lahan Terbangun,33,38,100.2,223.76,92.94,72.73,32.57,86.89,6.34
+Sawah -> Lahan Terbuka & Semak,28,9,119.26,132.42,193.83,28.57,25.73,86.89,6.34
+Lainnya / Non-Konversi,80,73,2981.76,2733.0,217.62,89.41,97.54,86.89,6.34

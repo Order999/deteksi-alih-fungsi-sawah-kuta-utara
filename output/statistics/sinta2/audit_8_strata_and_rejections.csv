@@ -1,0 +1,9 @@
+stratum_id,stratum_name,luas_ha,W_h,n_sample,n_valid,n_ditolak,match_pct,distribusi_ref,alasan_tolak
+1,Sawah Bertahan (1->1),247.48,0.07176,25,21,4,90.5,"{'Sawah Bertahan': 19, 'Sawah -> Lahan Terbangun': 1, 'Lainnya / Non-Konversi': 1}","{'Tertutup Awan 2018': 3, 'Objek Ambigu': 1}"
+2,Sawah -> Terbangun [Morphed],100.2,0.029054,35,34,1,73.5,"{'Sawah -> Lahan Terbangun': 25, 'Lainnya / Non-Konversi': 7, 'Sawah Bertahan': 2}",{'Tertutup Awan 2018': 1}
+3,Sawah -> Terbuka & Semak [Morphed],119.26,0.034581,35,28,7,28.6,"{'Lainnya / Non-Konversi': 8, 'Sawah -> Lahan Terbuka & Semak': 8, 'Sawah Bertahan': 7, 'Sawah -> Lahan Terbangun': 5}","{'Tertutup Awan 2018': 6, 'Objek Ambigu': 1}"
+4,Konversi Sawah Tersisih Morfologi/CCA,284.89,0.082608,30,29,1,62.1,"{'Lainnya / Non-Konversi': 18, 'Sawah -> Lahan Terbangun': 6, 'Sawah Bertahan': 5}",{'Tertutup Awan 2018': 1}
+5,Sawah -> Hutan / Kebun (1->2),64.29,0.018642,10,8,2,50.0,"{'Lainnya / Non-Konversi': 4, 'Sawah Bertahan': 4}",{'Tertutup Awan 2018': 2}
+6,Lahan Terbangun -> Sawah (3->1),30.06,0.008716,10,9,1,44.4,"{'Sawah Bertahan': 5, 'Lainnya / Non-Konversi': 4}",{'Objek Ambigu': 1}
+7,Lahan Terbuka & Semak -> Terbangun (4->3),340.54,0.098744,15,12,3,83.3,"{'Lainnya / Non-Konversi': 10, 'Sawah -> Lahan Terbangun': 2}","{'Tertutup Awan 2018': 2, 'Objek Ambigu': 1}"
+8,Non-Sawah Tetap / Transisi Lainnya,2261.98,0.655894,30,23,7,95.7,"{'Lainnya / Non-Konversi': 22, 'Sawah -> Lahan Terbuka & Semak': 1}","{'Tertutup Awan 2018': 6, 'Objek Ambigu': 1}"
