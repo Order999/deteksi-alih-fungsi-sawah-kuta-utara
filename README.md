@@ -4,9 +4,14 @@ Proyek **Pengolahan Citra Digital (PCD) & Machine Learning** untuk memetakan tut
 
 Pendekatan yang digunakan memadukan **20 fitur Pengolahan Citra Digital (PCD)** dari citra multitemporal **Sentinel-2 L2A (resolusi 10 m)** dan **Copernicus DEM (30 m)** dengan klasifikasi **Random Forest** tervalidasi spasial (*5-Fold StratifiedGroupKFold*) serta pasca-pemrosesan **morfologi PCD** (*Opening Rectangular* 2×2 dan *Connected Component Analysis*).
 
-> **Repositori Terpisah Aplikasi Validasi Sampel:**  
-> Proses validasi visual titik sampel oleh dua penilai dilakukan pada aplikasi standalone terpisah di:  
-> https://github.com/Order999/validasi-sampel-kuta-utara
+> **Repositori Terpadu (3 Aplikasi Streamlit dalam 1 Repo):**  
+> Seluruh alur kerja—mulai dari validasi dataset training, validasi perubahan/transisi independen, hingga dashboard hasil pemetaan—kini tergabung dalam repositori ini:
+>
+> | Aplikasi | Launcher Windows | Fungsi |
+> |---|---|---|
+> | `app.py` | `start.bat` | Dashboard interaktif hasil pemetaan, matriks transisi & evaluasi model RF |
+> | `app_validasi_sampel.py` | `start_validasi_sampel.bat` | Validasi & penambahan sampel dataset training RF 2018/2026 (mendukung mode *blind* multi-penilai) |
+> | `app_validasi_transisi.py` | `start_validasi_transisi.bat` | Validasi perubahan/transisi independen 190 titik berstrata (Olofsson et al., 2014) |
 
 ---
 
@@ -153,10 +158,14 @@ Fitur **fenologi multitemporal** mendominasi kedua model dalam memisahkan sawah 
 
 ```text
 Deteksi-Alih-Fungsi-Lahan-Sawah-Badung-Bali/
-├── app.py                                  # Dashboard interaktif Streamlit khusus Kuta Utara (Offline Viewer)
-├── config.py                               # Parameter path, kelas LULC, fitur PCD, & URL basemap
-├── requirements.txt                        # Daftar pustaka Python
-├── start.bat                               # Skrip 1-klik menjalankan dashboard di Windows
+├── app.py                                  # Dashboard interaktif hasil pemetaan Kuta Utara (Offline Viewer)
+├── app_validasi_sampel.py                  # Aplikasi validasi & tambah sampel training RF (2018 & 2026)
+├── app_validasi_transisi.py                # Aplikasi validasi perubahan/transisi independen (190 titik Olofsson)
+├── config.py                               # Parameter path, kelas LULC, fitur PCD, grid master & URL basemap
+├── requirements.txt                        # Daftar pustaka Python terpadu untuk ketiga aplikasi
+├── start.bat                               # Launcher Windows: Dashboard hasil (app.py)
+├── start_validasi_sampel.bat               # Launcher Windows: Validasi sampel training (app_validasi_sampel.py)
+├── start_validasi_transisi.bat             # Launcher Windows: Validasi transisi independen (app_validasi_transisi.py)
 ├── .gitignore
 ├── README.md
 ├── data/
@@ -165,24 +174,28 @@ Deteksi-Alih-Fungsi-Lahan-Sawah-Badung-Bali/
 │   │   ├── badung_boundary.geojson         # Batas Kabupaten Badung
 │   │   └── badung_kecamatan.geojson        # Batas 6 kecamatan di Kabupaten Badung
 │   ├── training/
-│   │   ├── kuta_utara_samples_2018.geojson # 286 sampel 2018 (265 Valid, 21 Dihapus)
-│   │   └── kuta_utara_samples_2026.geojson # 280 sampel 2026 (251 Valid, 29 Dihapus)
+│   │   ├── kuta_utara_samples_2018.geojson # 286 sampel 2018 (di main: 265 Valid, 21 Dihapus; di ivan/mario: reset blind 0/286)
+│   │   └── kuta_utara_samples_2026.geojson # 280 sampel 2026 (di main: 251 Valid, 29 Dihapus; di ivan/mario: reset blind 0/280)
+│   ├── validation/
+│   │   └── kuta_utara_transition_validation.geojson # 190 titik transisi Olofsson (di main: 164 Valid, 26 Ditolak; di ivan/mario: 0/190)
 │   ├── results/
-│   │   ├── ku_conversion_polygons.geojson  # 1.165 klaster poligon alih fungsi Kuta Utara
-│   │   └── conversion_polygons.geojson     # Arsip vektor Rule-Based Pra-ETS (pembanding)
+│   │   ├── ku_conversion_polygons.geojson  # Poligon klaster indikasi perubahan lahan sawah Kuta Utara
+│   │   └── conversion_polygons.geojson     # Arsip vektor Rule-Based (pembanding)
 │   └── rf/                                 # Raster GeoTIFF lokal (*.tif diabaikan Git karena >100 MB)
 ├── models/
 │   ├── rf_kuta_utara_2018.joblib           # Model Random Forest terlatih tahun 2018
 │   └── rf_kuta_utara_2026.joblib           # Model Random Forest terlatih tahun 2026
 ├── output/
-│   ├── maps/                               # 5 gambar publikasi 300 DPI (ku_*.png)
-│   └── statistics/                         # 8 berkas tabel CSV metrik & hasil eksperimen (ku_*.csv)
+│   ├── maps/                               # Gambar publikasi 300 DPI (ku_*.png)
+│   └── statistics/                         # Tabel CSV metrik, Olofsson & eksperimen revisi SINTA 2 (sinta2/)
 └── scripts/
     ├── 01_download_boundary.py             # Unduh batas wilayah administratif
     ├── 07_download_data_rf.py              # Unduh komposit Sentinel-2 L2A & Copernicus DEM
     ├── 08_extract_features_rf.py           # Ekstraksi 20 fitur PCD, tekstur & fenologi
     ├── 12_generate_samples_kuta_utara.py   # Generasi awal titik sampel berstrata Kuta Utara
-    └── 13_train_predict_rf_kuta_utara.py   # Pipeline training, CV, ablation, prediksi & ekspor 300 DPI
+    ├── 13_train_predict_rf_kuta_utara.py   # Pipeline training, CV, ablation, prediksi & ekspor 300 DPI
+    ├── 14_generate_transition_validation_samples.py # Generasi 190 titik validasi transisi 8 strata
+    └── 15_run_sinta2_revisions.py          # Eksperimen Nested Spatial CV, Olofsson & ablasi terpisah
 ```
 
 ---
@@ -220,16 +233,51 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-#### 3. Jalankan Dashboard
-Klik dua kali **`start.bat`** (Windows), atau jalankan melalui terminal:
-```bash
-streamlit run app.py
-```
-Buka browser pada **`http://localhost:8501`** untuk menjelajahi 5 tab interaktif: Peta Alih Fungsi Kuta Utara, Peta Sinkron 2018 vs 2026, Tutupan Lahan & Matriks Transisi, Evaluasi Model, serta Eksperimen Ilmiah (*Ablation Study* & Komparasi Model).
+#### 3. Jalankan Salah Satu dari 3 Aplikasi Streamlit
+Satu *virtual environment* (`venv`) yang sama dapat menjalankan ketiga aplikasi berikut:
+
+| Aplikasi | Klik 2× (Windows) | Perintah Terminal |
+|---|---|---|
+| **Dashboard Hasil & Analisis** | `start.bat` | `streamlit run app.py` |
+| **Validasi Dataset Training (2018 & 2026)** | `start_validasi_sampel.bat` | `streamlit run app_validasi_sampel.py` |
+| **Validasi Perubahan / Transisi (190 titik)** | `start_validasi_transisi.bat` | `streamlit run app_validasi_transisi.py` |
+
+Buka browser pada **`http://localhost:8501`** setelah menjalankan perintah di atas.
 
 ---
 
-### B. Menjalankan Ulang Pipeline Training dari Awal *(Opsional)*
+### B. Alur Validasi Independen Multi-Penilai (3 Anggota via Branch Git)
+
+Untuk menghindari bias penafsiran tunggal, repositori ini menyediakan 3 branch terpisah:
+- **`main`** — Validasi oleh **Devi** (dataset training & validasi transisi sudah terisi).
+- **`ivan`** — Validasi independen *blind* oleh **Ivan** (`0/286` sampel 2018, `0/280` sampel 2026, `0/190` titik transisi).
+- **`mario`** — Validasi independen *blind* oleh **Mario** (`0/286` sampel 2018, `0/280` sampel 2026, `0/190` titik transisi).
+
+Langkah untuk anggota penilai (**Ivan** / **Mario**):
+```bash
+# Clone branch masing-masing (ganti 'ivan' dengan 'mario' sesuai nama)
+git clone -b ivan https://github.com/Order999/deteksi-alih-fungsi-sawah-kuta-utara.git
+cd deteksi-alih-fungsi-sawah-kuta-utara
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 1. Validasi dataset training (2018 & 2026, mode blind)
+streamlit run app_validasi_sampel.py
+
+# 2. Validasi perubahan / transisi independen (190 titik, mode blind)
+streamlit run app_validasi_transisi.py
+```
+Setelah selesai memvalidasi, kirim hasil kembali ke branch masing-masing:
+```bash
+git add data/training/kuta_utara_samples_2018.geojson data/training/kuta_utara_samples_2026.geojson data/validation/kuta_utara_transition_validation.geojson
+git commit -m "Hasil validasi sampel training dan transisi"
+git push origin ivan   # atau: git push origin mario
+```
+
+---
+
+### C. Menjalankan Ulang Pipeline Training dari Awal *(Opsional)*
 
 Jika Anda ingin mengulang proses unduh citra Sentinel-2 L2A, ekstraksi 20 fitur PCD, hingga melatih ulang model Random Forest dan menghasilkan ulang seluruh tabel/grafik 300 DPI (membutuhkan ruang disk ~1,2 GB untuk file GeoTIFF lokal):
 

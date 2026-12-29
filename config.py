@@ -268,3 +268,12 @@ KU_RULEBASED_VS_RF_CSV = OUTPUT_STATS / "ku_rulebased_vs_rf.csv"
 KU_TRANSITION_VAL_DIR = DATA_DIR / "validation"
 KU_TRANSITION_VAL_SAMPLES = KU_TRANSITION_VAL_DIR / "kuta_utara_transition_validation.geojson"
 KU_TRANSITION_STRATA_CSV = OUTPUT_STATS / "ku_transition_strata_weights.csv"
+
+# Metadata grid raster master (identik dengan features_2018.tif / 2026.tif)
+# agar penambahan titik sampel manual tidak bergantung pada file GeoTIFF lokal
+MASTER_CRS = "EPSG:32750"
+MASTER_ORIGIN_X = 289250.0
+MASTER_ORIGIN_Y = 9088800.0
+MASTER_PIXEL_SIZE = 10.0
+MASTER_WIDTH = 1816
+MASTER_HEIGHT = 6749
