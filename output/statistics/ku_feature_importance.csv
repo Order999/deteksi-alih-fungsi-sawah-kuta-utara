@@ -1,41 +1,41 @@
 tahun,fitur,kategori,importance_pct
-2018,LSWI_P90,Fenologi Multitemporal,11.223
-2018,NDVI_P10,Fenologi Multitemporal,8.575
-2018,NDVI_P90,Fenologi Multitemporal,6.369
-2018,EVI,Indeks Spektral,6.342
-2018,ELEVATION,Topografi (DEM),6.06
-2018,NDBI,Indeks Spektral,6.011
-2018,BSI,Indeks Spektral,5.621
-2018,NDVI,Indeks Spektral,5.506
-2018,B03,Spektral Dasar,5.283
-2018,LSWI_RANGE,Fenologi Multitemporal,4.482
-2018,B12,Spektral Dasar,4.37
-2018,B11,Spektral Dasar,4.228
-2018,B08,Spektral Dasar,4.115
-2018,MNDWI,Indeks Spektral,4.079
-2018,NDVI_RANGE,Fenologi Multitemporal,3.797
-2018,B02,Spektral Dasar,3.722
-2018,B04,Spektral Dasar,3.179
-2018,TEX_NDVI_STD5,Tekstur Lokal 5x5,2.448
-2018,TEX_NIR_STD5,Tekstur Lokal 5x5,2.412
-2018,SLOPE,Topografi (DEM),2.179
-2026,NDVI_P90,Fenologi Multitemporal,9.167
-2026,LSWI_P90,Fenologi Multitemporal,8.785
-2026,NDVI_P10,Fenologi Multitemporal,7.559
-2026,B11,Spektral Dasar,6.939
-2026,NDVI_RANGE,Fenologi Multitemporal,6.676
-2026,MNDWI,Indeks Spektral,6.396
-2026,EVI,Indeks Spektral,6.167
-2026,B12,Spektral Dasar,5.681
-2026,NDVI,Indeks Spektral,5.678
-2026,B03,Spektral Dasar,5.582
-2026,NDBI,Indeks Spektral,5.014
-2026,LSWI_RANGE,Fenologi Multitemporal,4.994
-2026,B08,Spektral Dasar,4.495
-2026,B02,Spektral Dasar,3.386
-2026,B04,Spektral Dasar,3.282
-2026,BSI,Indeks Spektral,2.848
-2026,TEX_NDVI_STD5,Tekstur Lokal 5x5,2.199
-2026,TEX_NIR_STD5,Tekstur Lokal 5x5,2.159
-2026,SLOPE,Topografi (DEM),1.571
-2026,ELEVATION,Topografi (DEM),1.42
+2018,LSWI_P90,Fenologi Multitemporal,11.287
+2018,NDVI_P10,Fenologi Multitemporal,7.392
+2018,NDVI_P90,Fenologi Multitemporal,7.388
+2018,NDBI,Indeks Spektral,7.034
+2018,EVI,Indeks Spektral,6.777
+2018,BSI,Indeks Spektral,6.391
+2018,ELEVATION,Topografi (DEM),5.624
+2018,B03,Spektral Dasar,5.314
+2018,NDVI,Indeks Spektral,5.166
+2018,B08,Spektral Dasar,5.126
+2018,MNDWI,Indeks Spektral,4.531
+2018,B12,Spektral Dasar,4.112
+2018,B11,Spektral Dasar,4.11
+2018,B02,Spektral Dasar,3.685
+2018,LSWI_RANGE,Fenologi Multitemporal,3.663
+2018,B04,Spektral Dasar,3.542
+2018,NDVI_RANGE,Fenologi Multitemporal,3.001
+2018,TEX_NIR_STD5,Tekstur Lokal 5x5,2.241
+2018,TEX_NDVI_STD5,Tekstur Lokal 5x5,1.933
+2018,SLOPE,Topografi (DEM),1.683
+2026,NDVI_P90,Fenologi Multitemporal,11.737
+2026,LSWI_P90,Fenologi Multitemporal,10.442
+2026,EVI,Indeks Spektral,9.12
+2026,NDVI_P10,Fenologi Multitemporal,6.03
+2026,NDVI_RANGE,Fenologi Multitemporal,5.889
+2026,NDVI,Indeks Spektral,5.884
+2026,NDBI,Indeks Spektral,5.398
+2026,B12,Spektral Dasar,4.791
+2026,LSWI_RANGE,Fenologi Multitemporal,4.716
+2026,B03,Spektral Dasar,4.589
+2026,B11,Spektral Dasar,4.459
+2026,BSI,Indeks Spektral,4.362
+2026,B08,Spektral Dasar,4.079
+2026,MNDWI,Indeks Spektral,3.921
+2026,B04,Spektral Dasar,3.547
+2026,B02,Spektral Dasar,3.109
+2026,TEX_NDVI_STD5,Tekstur Lokal 5x5,2.915
+2026,TEX_NIR_STD5,Tekstur Lokal 5x5,2.753
+2026,ELEVATION,Topografi (DEM),1.278
+2026,SLOPE,Topografi (DEM),0.982

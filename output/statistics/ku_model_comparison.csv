@@ -1,9 +1,9 @@
 tahun,model,oof_oa_pct,oof_kappa,oof_macro_f1
-2018,Random Forest (Tuned),80.75,0.733,0.7629
-2018,Extra Trees (300 trees),81.89,0.7456,0.7704
-2018,SVM (RBF + StandardScaler),78.49,0.7021,0.7413
-2018,Decision Tree (CART),75.09,0.6525,0.6978
-2026,Random Forest (Tuned),86.45,0.8086,0.8217
-2026,Extra Trees (300 trees),85.66,0.7962,0.803
-2026,SVM (RBF + StandardScaler),82.47,0.7521,0.7658
-2026,Decision Tree (CART),78.49,0.6948,0.7099
+2018,Random Forest (Tuned),79.62,0.713,0.7415
+2018,Extra Trees (300 trees),81.15,0.7288,0.7426
+2018,SVM (RBF + StandardScaler),77.31,0.6807,0.714
+2018,Decision Tree (CART),74.23,0.6336,0.675
+2026,Random Forest (Tuned),84.64,0.7836,0.8041
+2026,Extra Trees (300 trees),84.27,0.7787,0.7996
+2026,SVM (RBF + StandardScaler),79.78,0.7151,0.7546
+2026,Decision Tree (CART),77.9,0.6889,0.7104
